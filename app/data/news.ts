@@ -14,6 +14,10 @@ export interface NewsItem {
 
 export const newsItems: NewsItem[] = [
   {
+    date: "2026 Nov",
+    content: "Passed my PhD thesis proposal!"
+  },
+  {
     date: "2026 Oct",
     content: "Invited talk on the future of coding agents for robotics at Stanford IPRL Lab."
   },
