@@ -4,7 +4,7 @@ interface ProjectCardProps {
   title: string;
   image: string;
   points: string[];
-  imageType?: 'gif' | 'static';
+  imageType?: 'gif' | 'static' | 'video';
   arxiv?: string;
   website?: string;
   video?: string;
@@ -41,7 +41,9 @@ export default function ProjectCard({
   role,
   stars
 }: ProjectCardProps) {
-  const videoSources = imageType === 'gif' ? getVideoSources(image) : null;
+  const videoSources = imageType === 'video'
+    ? { webm: null, mp4: image }
+    : imageType === 'gif' ? getVideoSources(image) : null;
 
   return (
     <div className="flex flex-col md:flex-row items-start bg-[#fbf9f4]/80 dark:bg-white/[0.04] backdrop-blur-md border border-white/60 dark:border-white/[0.06] p-6 rounded-3xl shadow-[0_8px_40px_rgba(70,55,40,0.08),0_2px_8px_rgba(70,55,40,0.04)] dark:shadow-[0_8px_40px_rgba(0,0,0,0.2)] max-w-6xl mx-auto space-y-6 md:space-y-0 md:space-x-10 transition-all duration-300 hover:shadow-[0_12px_48px_rgba(70,55,40,0.14),0_4px_12px_rgba(70,55,40,0.06)] dark:hover:shadow-[0_12px_48px_rgba(0,0,0,0.3)] hover:-translate-y-1 hover:bg-[#fbf9f4]/90 dark:hover:bg-white/[0.06] group">
@@ -53,9 +55,9 @@ export default function ProjectCard({
             muted
             playsInline
             preload="auto"
-            className="w-full h-full object-cover"
+            className={`w-full h-full ${imageType === 'video' ? 'object-contain bg-black' : 'object-cover'}`}
           >
-            <source src={videoSources.webm} type="video/webm" />
+            {videoSources.webm && <source src={videoSources.webm} type="video/webm" />}
             <source src={videoSources.mp4} type="video/mp4" />
           </video>
         ) : (

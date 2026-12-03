@@ -204,7 +204,9 @@ function CardContent({
   counter: string;
   showCounter: boolean;
 }) {
-  const videoSources = project.imageType === 'gif' ? getVideoSources(project.image) : null;
+  const videoSources = project.imageType === 'video'
+    ? { webm: null, mp4: project.image }
+    : project.imageType === 'gif' ? getVideoSources(project.image) : null;
   const venues = project.points.filter(p => !p.startsWith('TL;DR'));
   const tldr = project.points.find(p => p.startsWith('TL;DR'))?.replace('TL;DR: ', '');
 
@@ -219,9 +221,9 @@ function CardContent({
             muted
             playsInline
             preload="metadata"
-            className="w-full h-full object-cover"
+            className={`w-full h-full ${project.imageType === 'video' ? 'object-contain bg-black' : 'object-cover'}`}
           >
-            <source src={videoSources.webm} type="video/webm" />
+            {videoSources.webm && <source src={videoSources.webm} type="video/webm" />}
             <source src={videoSources.mp4} type="video/mp4" />
           </video>
         ) : (

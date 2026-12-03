@@ -2,7 +2,7 @@ export interface Project {
   id: string;
   title: string;
   image: string;
-  imageType: 'gif' | 'static';
+  imageType: 'gif' | 'static' | 'video';
   /** Release date (YYYY-MM), used to rank projects newest-first. */
   date: string;
   /** Pins the project above the rest, ahead of any newer non-featured work. */
@@ -22,6 +22,23 @@ export interface Project {
 }
 
 const projectList: Project[] = [
+  {
+    id: 'cleo',
+    title: "Cléo: From Robot-Use to Robot-Dev Agents",
+    image: "/videos/cleo-teaser.mp4",
+    imageType: "video",
+    date: "2026-12",
+    featured: true,
+    featuredOrder: 0,
+    role: "Co-Lead",
+    points: [
+      "Blog 2026",
+      "TL;DR: Cléo is a robot-dev agent that builds simulations, generates demonstrations, trains policies, and iteratively improves them using simulation and real-world feedback. With zero task-specific human demonstrations, its policies enable fast, reactive, precise, and forceful manipulation, including air hockey, ping-pong juggling, and six-arm coordination."
+    ],
+    website: "https://cleo.blog/",
+    video: "/videos/cleo-teaser.mp4",
+    authors: ["Junyi Zhang*", "Wenli Xiao*", "Zihan Wang*", "Jiaxin Ge*", "Chuyao Fu✧", "Haozhe Jiang✧", "Ken Zheng", "Shaofeng Yin", "Xiuyu Li", "Pieter Abbeel", "Guanya Shi", "Trevor Darrell", "Angjoo Kanazawa+", "Haiwen Feng+"]
+  },
   {
     id: 'enpire',
     title: "ENPIRE: Agentic Robot Policy Self-Improvement in the Real World",

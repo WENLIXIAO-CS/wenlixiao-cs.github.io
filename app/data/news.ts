@@ -15,7 +15,8 @@ export interface NewsItem {
 export const newsItems: NewsItem[] = [
   {
     date: "2026 Nov",
-    content: "Passed my PhD thesis proposal!"
+    content: "Passed my PhD thesis proposal!",
+    href: "https://www.ri.cmu.edu/event/ri-phd-thesis-proposal-wenli-xiao/"
   },
   {
     date: "2026 Oct",
