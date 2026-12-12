@@ -3,12 +3,12 @@
 @tailwind utilities;
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f4f1ea;
+  --foreground: #1a2332;
 }
 
 .dark {
-  --background: #0a0a0a;
+  --background: #16130e;
   --foreground: #ededed;
 }
 

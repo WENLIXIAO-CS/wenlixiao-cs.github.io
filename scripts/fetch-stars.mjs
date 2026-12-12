@@ -1,17 +1,26 @@
-import { writeFileSync } from 'fs';
+import { existsSync, readFileSync, writeFileSync } from 'fs';
 
-const repos = [
-  'NVlabs/HOVER',
-  'LeCAR-Lab/anycar',
-  'LeCAR-Lab/SoFTA',
-  'LeCAR-Lab/ASAP',
-  'LeCAR-Lab/wococo',
-  'LeCAR-Lab/human2humanoid',
-  'LeCAR-Lab/SafeDPA',
-  'LeCAR-Lab/ABS',
-];
+const PROJECTS_FILE = 'app/data/projects.ts';
+const STARS_FILE = 'app/data/stars.json';
+
+function extractGitHubRepos() {
+  const source = readFileSync(PROJECTS_FILE, 'utf8');
+  const matches = source.matchAll(/code:\s*["']https?:\/\/github\.com\/([^/"']+\/[^/"']+?)\/?["']/g);
+  return [...new Set([...matches].map((m) => m[1]))];
+}
+
+function loadExistingStars() {
+  if (!existsSync(STARS_FILE)) return {};
+  try {
+    return JSON.parse(readFileSync(STARS_FILE, 'utf8'));
+  } catch {
+    return {};
+  }
+}
 
 async function fetchStars() {
+  const repos = extractGitHubRepos();
+  const existing = loadExistingStars();
   const stars = {};
 
   for (const repo of repos) {
@@ -23,18 +32,18 @@ async function fetchStars() {
       });
       if (res.ok) {
         const data = await res.json();
-        stars[repo] = data.stargazers_count ?? 0;
+        stars[repo] = data.stargazers_count ?? existing[repo] ?? 0;
       } else {
-        console.warn(`Failed to fetch ${repo}: ${res.status}`);
-        stars[repo] = 0;
+        console.warn(`Failed to fetch ${repo}: ${res.status} (keeping cached value)`);
+        stars[repo] = existing[repo] ?? 0;
       }
     } catch (err) {
-      console.warn(`Error fetching ${repo}:`, err.message);
-      stars[repo] = 0;
+      console.warn(`Error fetching ${repo}:`, err.message, '(keeping cached value)');
+      stars[repo] = existing[repo] ?? 0;
     }
   }
 
-  writeFileSync('app/data/stars.json', JSON.stringify(stars, null, 2) + '\n');
+  writeFileSync(STARS_FILE, JSON.stringify(stars, null, 2) + '\n');
   console.log('Wrote app/data/stars.json:', stars);
 }
 

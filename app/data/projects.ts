@@ -3,6 +3,8 @@ export interface Project {
   title: string;
   image: string;
   imageType: 'gif' | 'static' | 'video';
+  /** Video object-fit mode (defaults to 'contain' for 'video', 'cover' for 'gif'). */
+  videoFit?: 'cover' | 'contain';
   /** Release date (YYYY-MM), used to rank projects newest-first. */
   date: string;
   /** Pins the project above the rest, ahead of any newer non-featured work. */
@@ -25,7 +27,7 @@ const projectList: Project[] = [
   {
     id: 'cleo',
     title: "Cléo: From Robot-Use to Robot-Dev Agents",
-    image: "/videos/cleo-teaser.mp4",
+    image: "/videos/cleo-card.mp4",
     imageType: "video",
     date: "2026-12",
     featured: true,
@@ -42,8 +44,9 @@ const projectList: Project[] = [
   {
     id: 'enpire',
     title: "ENPIRE: Agentic Robot Policy Self-Improvement in the Real World",
-    image: "/images/enpire.gif",
-    imageType: "gif",
+    image: "/videos/enpire.mp4",
+    imageType: "video",
+    videoFit: "cover",
     date: "2026-06",
     featured: true,
     featuredOrder: 1,

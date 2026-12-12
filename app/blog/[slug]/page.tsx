@@ -1,5 +1,9 @@
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
 import { getPost, getAllPostSlugs } from '../../../lib/posts';
 import type { Metadata } from 'next';
+
+export const dynamicParams = false;
 
 export async function generateStaticParams() {
   return getAllPostSlugs().map((slug) => ({ slug }));
@@ -11,8 +15,9 @@ export async function generateMetadata({
   params: { slug: string };
 }): Promise<Metadata> {
   const post = await getPost(params.slug);
+  if (!post) notFound();
   return {
-    title: `${post.title} | Wenli Xiao`,
+    title: post.title,
     description: post.description,
     openGraph: {
       title: post.title,
@@ -34,6 +39,7 @@ export default async function BlogPost({
   params: { slug: string };
 }) {
   const post = await getPost(params.slug);
+  if (!post) notFound();
 
   return (
     <article>
@@ -48,10 +54,10 @@ export default async function BlogPost({
         className="prose prose-gray dark:prose-invert max-w-none"
         dangerouslySetInnerHTML={{ __html: post.contentHtml }}
       />
-      <div className="mt-12 pt-8 border-t border-gray-200 dark:border-[#333]">
-        <a href="/blog" className="text-gray-600 dark:text-gray-400 hover:text-black dark:hover:text-white transition-colors">
+      <div className="mt-12 pt-8 border-t border-gray-200 dark:border-white/[0.08]">
+        <Link href="/blog" className="text-[#6b7a8d] dark:text-white/40 hover:text-[#1a2332] dark:hover:text-white/80 transition-colors">
           &larr; Back to blog
-        </a>
+        </Link>
       </div>
     </article>
   );

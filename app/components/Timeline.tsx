@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef, useEffect, useCallback } from 'react';
+import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import Image from 'next/image';
 import TabBar from './TabBar';
 import { Experience, Education, Service } from '../data/background';
@@ -13,10 +13,13 @@ const MONTHS: Record<string, number> = {
 };
 
 function parseDatePart(s: string): number {
-  if (/present/i.test(s)) return 2026.3;
+  if (/present/i.test(s)) {
+    const now = new Date();
+    return now.getFullYear() + now.getMonth() / 12;
+  }
   const yearMatch = s.match(/(\d{4})/);
   if (!yearMatch) return 0;
-  const year = parseInt(yearMatch[1]);
+  const year = parseInt(yearMatch[1], 10);
   const monthMatch = s.match(/([A-Za-z]+)/);
   const month = monthMatch ? (MONTHS[monthMatch[1].toLowerCase()] || 1) : 1;
   return year + (month - 1) / 12;
@@ -68,13 +71,30 @@ export default function Timeline({ experiences, educations, services, compact }:
   const [activeTab, setActiveTab] = useState('experience');
   const sectionRef = useRef<HTMLDivElement>(null);
 
-  const expNodes: NodeData[] = [...experiences]
-    .map(exp => { const p = parsePeriod(exp.period); return { icon: exp.icon, title: exp.title, subtitle: exp.company, period: exp.period, advisor: exp.advisor, startDate: p.start, endDate: p.end }; })
-    .sort((a, b) => a.startDate - b.startDate);
+  const expNodes: NodeData[] = useMemo(
+    () =>
+      [...experiences]
+        .map(exp => {
+          const p = parsePeriod(exp.period);
+          return { icon: exp.icon, title: exp.title, subtitle: exp.company, period: exp.period, advisor: exp.advisor, startDate: p.start, endDate: p.end };
+        })
+        .sort((a, b) => a.startDate - b.startDate),
+    [experiences]
+  );
 
-  const eduNodes: NodeData[] = [...educations]
-    .map(edu => { const p = parsePeriod(edu.period); return { icon: edu.icon, title: edu.degree, subtitle: edu.school, period: edu.period, advisor: edu.advisor, startDate: p.start, endDate: p.end }; })
-    .sort((a, b) => a.startDate - b.startDate);
+  const eduNodes: NodeData[] = useMemo(
+    () =>
+      [...educations]
+        .map(edu => {
+          const p = parsePeriod(edu.period);
+          return { icon: edu.icon, title: edu.degree, subtitle: edu.school, period: edu.period, advisor: edu.advisor, startDate: p.start, endDate: p.end };
+        })
+        .sort((a, b) => a.startDate - b.startDate),
+    [educations]
+  );
+
+  const expNodesReversed = useMemo(() => [...expNodes].reverse(), [expNodes]);
+  const eduNodesReversed = useMemo(() => [...eduNodes].reverse(), [eduNodes]);
 
   const handleTabChange = useCallback((key: string) => {
     // Capture the tab bar's position relative to viewport before switch
@@ -100,11 +120,11 @@ export default function Timeline({ experiences, educations, services, compact }:
       <TabBar tabs={bgTabs} activeKey={activeTab} onTabChange={handleTabChange} />
 
       {activeTab === 'experience' && (compact
-        ? <VerticalTimeline nodes={[...expNodes].reverse()} color="blue" />
+        ? <VerticalTimeline nodes={expNodesReversed} color="blue" />
         : <DotTimeline nodes={expNodes} color="blue" />
       )}
       {activeTab === 'education' && (compact
-        ? <VerticalTimeline nodes={[...eduNodes].reverse()} color="emerald" />
+        ? <VerticalTimeline nodes={eduNodesReversed} color="emerald" />
         : <DotTimeline nodes={eduNodes} color="emerald" />
       )}
 
@@ -143,20 +163,51 @@ function resolvePositions(
     return { index: i, isAbove: i % 2 === 0, centerPx: dotPx, dotPx, startPx, endPx };
   });
 
+  const leftLimit = padding + cardW / 2;
+  const rightLimit = Math.max(leftLimit, containerW - padding - cardW / 2);
+
   for (const row of [true, false]) {
     const rowItems = positions.filter(p => p.isAbove === row).sort((a, b) => a.centerPx - b.centerPx);
+    if (rowItems.length === 0) continue;
+
+    const minGap = cardW + 16;
+
+    // Initial clamp
+    rowItems[0].centerPx = Math.max(leftLimit, Math.min(rightLimit, rowItems[0].centerPx));
+
+    // Forward pass: push overlapping cards right
     for (let j = 1; j < rowItems.length; j++) {
       const prev = rowItems[j - 1];
       const curr = rowItems[j];
-      const minGap = cardW + 16;
       if (curr.centerPx - prev.centerPx < minGap) {
         curr.centerPx = prev.centerPx + minGap;
       }
     }
-  }
 
-  for (const p of positions) {
-    p.centerPx = Math.max(padding + cardW / 2, Math.min(containerW - padding - cardW / 2, p.centerPx));
+    // Backward pass: if rightmost card overflowed rightLimit, pull the chain left
+    const last = rowItems[rowItems.length - 1];
+    if (last.centerPx > rightLimit) {
+      last.centerPx = rightLimit;
+      for (let j = rowItems.length - 2; j >= 0; j--) {
+        const curr = rowItems[j];
+        const next = rowItems[j + 1];
+        if (next.centerPx - curr.centerPx < minGap) {
+          curr.centerPx = next.centerPx - minGap;
+        }
+      }
+    }
+
+    // If still overflows leftLimit (container narrower than N * minGap), distribute evenly
+    if (rowItems[0].centerPx < leftLimit) {
+      if (rowItems.length === 1) {
+        rowItems[0].centerPx = (leftLimit + rightLimit) / 2;
+      } else {
+        const step = (rightLimit - leftLimit) / (rowItems.length - 1);
+        rowItems.forEach((item, idx) => {
+          item.centerPx = leftLimit + idx * step;
+        });
+      }
+    }
   }
 
   return positions;
@@ -181,7 +232,7 @@ function DotTimeline({ nodes, color }: { nodes: NodeData[]; color: 'blue' | 'eme
 
   // After cards render, measure their heights per row
   useEffect(() => {
-    requestAnimationFrame(() => {
+    const rafId = requestAnimationFrame(() => {
       let topMax = 0;
       let bottomMax = 0;
       cardElsRef.current.forEach((el, idx) => {
@@ -193,10 +244,14 @@ function DotTimeline({ nodes, color }: { nodes: NodeData[]; color: 'blue' | 'eme
         setRowHeights({ top: topMax, bottom: bottomMax });
       }
     });
+    return () => cancelAnimationFrame(rafId);
   }, [containerW, nodes]);
 
   const globalMin = Math.floor(Math.min(...nodes.map(n => n.startDate)));
-  const globalMax = Math.ceil(Math.max(...nodes.map(n => n.startDate))) + 1;
+  const globalMax = Math.max(
+    Math.ceil(Math.max(...nodes.map(n => Math.max(n.startDate, n.endDate)))),
+    globalMin + 1
+  );
   const totalSpan = globalMax - globalMin || 1;
 
   const yearTicks: number[] = [];
@@ -430,8 +485,7 @@ function TimelineCard({ node, compact }: { node: NodeData; compact?: boolean }) 
 
   return (
     <div
-      className="bg-[#fbf9f4]/85 dark:bg-white/[0.07] backdrop-blur-md border border-white/60 dark:border-white/[0.08] rounded-2xl p-4 shadow-[0_4px_24px_rgba(70,55,40,0.08)] dark:shadow-[0_4px_24px_rgba(0,0,0,0.25)] hover:shadow-[0_8px_32px_rgba(70,55,40,0.14)] transition-shadow duration-300"
-      style={{ borderTopColor: 'rgba(255,255,255,0.8)', borderLeftColor: 'rgba(255,255,255,0.7)' }}
+      className="bg-[#fbf9f4]/85 dark:bg-white/[0.07] backdrop-blur-md border border-white/60 border-t-white/80 border-l-white/70 dark:border-white/[0.08] rounded-2xl p-4 shadow-[0_4px_24px_rgba(70,55,40,0.08)] dark:shadow-[0_4px_24px_rgba(0,0,0,0.25)] hover:shadow-[0_8px_32px_rgba(70,55,40,0.14)] transition-shadow duration-300"
     >
       <div className="flex items-start gap-3">
         <div className={`${compact ? 'w-9 h-9' : 'w-10 h-10'} rounded-xl overflow-hidden bg-white dark:bg-[#141620] border border-gray-100 dark:border-white/[0.08] shadow-sm flex-shrink-0`}>

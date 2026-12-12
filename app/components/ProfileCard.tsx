@@ -8,12 +8,14 @@ export default function ProfileCard() {
           src="/images/wenli-cmu.jpg"
           alt="Wenli Xiao"
           fill
+          priority
+          sizes="(max-width: 768px) 192px, 256px"
           className="object-cover"
         />
       </div>
 
       <div className="flex-1 text-center md:text-left">
-        <h2 className="text-3xl md:text-4xl font-extrabold text-[#1a2332] dark:text-white/90 mb-2 md:mb-3">Wenli Xiao</h2>
+        <h1 className="text-3xl md:text-4xl font-extrabold text-[#1a2332] dark:text-white/90 mb-2 md:mb-3">Wenli Xiao</h1>
         <p className="text-[#4a5568] dark:text-white/50 text-base md:text-lg leading-relaxed">
           I&apos;m a final-year PhD student at CMU Robotics, advised by <a href="https://www.gshi.me/" target="_blank" rel="noopener noreferrer" className="underline text-[#4a5568] dark:text-white/50 hover:text-[#1a2332] dark:hover:text-white/80 transition-colors">Prof. Guanya Shi</a>. I am a full-stack roboticist, with experience ranging from gripper hardware design to large-scale VLA pre-training. My vision is to build scalable general intelligent robots in the real world.
         </p>

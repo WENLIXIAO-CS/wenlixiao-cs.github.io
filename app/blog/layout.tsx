@@ -1,19 +1,23 @@
+import Link from 'next/link';
+import ThemeToggle from '../components/ThemeToggle';
+
 export default function BlogLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-screen bg-[#fafafa] dark:bg-[#000000]">
-      <nav className="fixed top-0 w-full bg-[#fafafa]/80 dark:bg-[#000000]/80 backdrop-blur-sm z-50 border-b border-[#eaeaea] dark:border-[#333]">
+    <div className="min-h-screen bg-[#f4f1ea] dark:bg-[#16130e]">
+      <nav className="fixed top-0 w-full bg-[#f4f1ea]/85 dark:bg-[#16130e]/50 backdrop-blur-md z-50 border-b border-white/30 dark:border-white/[0.06]">
         <div className="max-w-[800px] mx-auto px-6">
           <div className="flex justify-between items-center h-16">
-            <a href="/" className="text-lg font-medium text-black dark:text-white hover:opacity-70 transition-opacity">
+            <Link href="/" className="text-lg font-semibold text-[#1a2332] dark:text-white/90 tracking-tight hover:opacity-70 transition-opacity">
               Wenli Xiao
-            </a>
-            <div className="flex items-center gap-6">
-              <a href="/#research" className="text-sm text-gray-600 dark:text-gray-300 hover:text-black dark:hover:text-white transition-colors">Research</a>
-              <a href="/blog" className="text-sm text-gray-600 dark:text-gray-300 hover:text-black dark:hover:text-white transition-colors">Blog</a>
+            </Link>
+            <div className="flex items-center gap-4">
+              <Link href="/#research" className="text-sm text-[#6b7a8d] dark:text-white/40 hover:text-[#1a2332] dark:hover:text-white/80 transition-colors">Research</Link>
+              <Link href="/blog" className="text-sm text-[#6b7a8d] dark:text-white/40 hover:text-[#1a2332] dark:hover:text-white/80 transition-colors">Blog</Link>
+              <ThemeToggle />
             </div>
           </div>
         </div>

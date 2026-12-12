@@ -2,7 +2,7 @@
 const nextConfig = {
   reactStrictMode: true,
   images: {
-    unoptimized: true,
+    formats: ['image/webp'],
   },
   async rewrites() {
     return {
@@ -20,8 +20,8 @@ const nextConfig = {
           destination: 'https://pld-website.vercel.app/self-improve-VLA-PLD/:path*',
         },
       ],
-    }
+    };
   },
-}
+};
 
-export default nextConfig 
+export default nextConfig;

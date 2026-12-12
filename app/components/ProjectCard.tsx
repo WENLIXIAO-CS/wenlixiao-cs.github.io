@@ -1,10 +1,13 @@
 import Image from "next/image";
+import LazyVideo from "./LazyVideo";
+import { getVideoMedia } from "../../lib/media";
 
 interface ProjectCardProps {
   title: string;
   image: string;
   points: string[];
   imageType?: 'gif' | 'static' | 'video';
+  videoFit?: 'cover' | 'contain';
   arxiv?: string;
   website?: string;
   video?: string;
@@ -17,19 +20,12 @@ interface ProjectCardProps {
   stars?: number;
 }
 
-function getVideoSources(gifPath: string) {
-  const name = gifPath.replace('/images/', '').replace('.gif', '');
-  return {
-    webm: `/videos/${name}.webm`,
-    mp4: `/videos/${name}.mp4`,
-  };
-}
-
 export default function ProjectCard({
   title,
   image,
   points,
   imageType = 'static',
+  videoFit,
   arxiv,
   website,
   video,
@@ -41,25 +37,22 @@ export default function ProjectCard({
   role,
   stars
 }: ProjectCardProps) {
-  const videoSources = imageType === 'video'
-    ? { webm: null, mp4: image }
-    : imageType === 'gif' ? getVideoSources(image) : null;
+  const videoMedia = getVideoMedia(image, imageType);
+
+  const videoFitClass =
+    videoFit === 'cover' || imageType === 'gif'
+      ? 'object-cover'
+      : 'object-contain bg-black';
 
   return (
     <div className="flex flex-col md:flex-row items-start bg-[#fbf9f4]/80 dark:bg-white/[0.04] backdrop-blur-md border border-white/60 dark:border-white/[0.06] p-6 rounded-3xl shadow-[0_8px_40px_rgba(70,55,40,0.08),0_2px_8px_rgba(70,55,40,0.04)] dark:shadow-[0_8px_40px_rgba(0,0,0,0.2)] max-w-6xl mx-auto space-y-6 md:space-y-0 md:space-x-10 transition-all duration-300 hover:shadow-[0_12px_48px_rgba(70,55,40,0.14),0_4px_12px_rgba(70,55,40,0.06)] dark:hover:shadow-[0_12px_48px_rgba(0,0,0,0.3)] hover:-translate-y-1 hover:bg-[#fbf9f4]/90 dark:hover:bg-white/[0.06] group">
       <div className="w-full md:w-[500px] h-[300px] relative rounded-2xl overflow-hidden bg-gray-100 dark:bg-[#222] transition-transform duration-300 group-hover:scale-[1.02]">
-        {videoSources ? (
-          <video
-            autoPlay
-            loop
-            muted
-            playsInline
-            preload="auto"
-            className={`w-full h-full ${imageType === 'video' ? 'object-contain bg-black' : 'object-cover'}`}
-          >
-            {videoSources.webm && <source src={videoSources.webm} type="video/webm" />}
-            <source src={videoSources.mp4} type="video/mp4" />
-          </video>
+        {videoMedia ? (
+          <LazyVideo
+            mp4={videoMedia.mp4}
+            poster={videoMedia.poster}
+            className={`w-full h-full ${videoFitClass}`}
+          />
         ) : (
           <Image
             src={image}

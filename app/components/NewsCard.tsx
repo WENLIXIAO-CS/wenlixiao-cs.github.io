@@ -1,5 +1,3 @@
-'use client';
-
 import type { NewsItem } from '../data/news';
 
 interface NewsCardProps {
@@ -13,12 +11,12 @@ export default function NewsCard({ items }: NewsCardProps) {
         const body = (
           <>
             {item.content}
-            {item.link && (
+            {!item.href && item.link && (
               <a
                 href={item.link.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hover:text-gray-900 dark:hover:text-white transition-colors"
+                className="underline decoration-current/30 hover:text-gray-900 dark:hover:text-white transition-colors"
               >
                 {item.link.text}
               </a>

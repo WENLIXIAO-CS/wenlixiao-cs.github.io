@@ -44,15 +44,17 @@ export function getPostMeta(slug: string): PostMeta {
   };
 }
 
-export async function getPost(slug: string): Promise<Post> {
+export async function getPost(slug: string): Promise<Post | null> {
+  if (!/^[a-zA-Z0-9_-]+$/.test(slug)) return null;
   const fullPath = path.join(postsDirectory, `${slug}.md`);
+  if (!fs.existsSync(fullPath)) return null;
   const fileContents = fs.readFileSync(fullPath, 'utf8');
   const { data, content } = matter(fileContents);
   const processed = await remark().use(html).process(content);
   return {
     slug,
     title: data.title ?? slug,
-    date: data.date ?? '',
+    date: data.date ? String(data.date) : '',
     description: data.description ?? '',
     contentHtml: processed.toString(),
   };

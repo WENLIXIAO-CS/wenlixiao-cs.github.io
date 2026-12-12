@@ -8,7 +8,7 @@ const sourceSerif = Source_Serif_4({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://wenlixiao.com'),
+  metadataBase: new URL('https://www.wenlixiao.com'),
   title: {
     default: 'Wenli Xiao | CMU Robotics PhD',
     template: '%s | Wenli Xiao',
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Wenli Xiao | CMU Robotics PhD',
     description: 'Robotics PhD student at Carnegie Mellon University, working on humanoid robots, robot foundation models, and agile mobility.',
-    url: 'https://wenlixiao.com',
+    url: 'https://www.wenlixiao.com',
     siteName: 'Wenli Xiao',
     images: [
       {

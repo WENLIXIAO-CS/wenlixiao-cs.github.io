@@ -1,16 +1,21 @@
-export interface NewsItem {
+interface NewsItemBase {
   date: string;
   content: string;
-  href?: string;
   logo?: string;
   logoDark?: string;
   suffix?: string;
-  /**
-   * Inline link rendered between `content` and `suffix` (e.g. a journal name).
-   * For items that link only part of their text — use `href` to link the whole item.
-   */
-  link?: { text: string; href: string };
 }
+
+export type NewsItem =
+  | (NewsItemBase & { href?: string; link?: never })
+  | (NewsItemBase & {
+      href?: never;
+      /**
+       * Inline link rendered between `content` and `suffix` (e.g. a journal name).
+       * Mutually exclusive with `href` to prevent nested anchor elements.
+       */
+      link: { text: string; href: string };
+    });
 
 export const newsItems: NewsItem[] = [
   {

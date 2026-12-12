@@ -1,16 +1,13 @@
 'use client';
 
 import { useState, useRef } from 'react';
+import LazyVideo from './LazyVideo';
+import { getVideoMedia } from '../../lib/media';
 import type { Project } from '../data/projects';
 
 interface Props {
   projects: Project[];
   getStars: (code?: string) => number | undefined;
-}
-
-function getVideoSources(gifPath: string) {
-  const name = gifPath.replace('/images/', '').replace('.gif', '');
-  return { webm: `/videos/${name}.webm`, mp4: `/videos/${name}.mp4` };
 }
 
 export default function MobileProjectDeck({ projects, getStars }: Props) {
@@ -77,8 +74,8 @@ export default function MobileProjectDeck({ projects, getStars }: Props) {
     setOffset(0);
   };
 
-  const handleTransitionEnd = () => {
-    if (!exitDir) return;
+  const handleTransitionEnd = (e: React.TransitionEvent<HTMLDivElement>) => {
+    if (e.target !== e.currentTarget || e.propertyName !== 'transform' || !exitDir) return;
     setCurrentIndex(i => exitDir === 'left' ? i + 1 : i - 1);
     setExitDir(null);
     setOffset(0);
@@ -120,7 +117,7 @@ export default function MobileProjectDeck({ projects, getStars }: Props) {
 
   return (
     <div>
-      <div className="relative" style={{ height: 'calc(100vh - 260px)', minHeight: '400px', maxHeight: '540px' }}>
+      <div className="relative" style={{ height: 'calc(100dvh - 260px)', minHeight: '400px', maxHeight: '540px' }}>
         {visibleIndices.map(i => {
           const stackPos = i - currentIndex;
           const isCurrent = stackPos === 0;
@@ -136,6 +133,7 @@ export default function MobileProjectDeck({ projects, getStars }: Props) {
                 onTouchStart: (e: React.TouchEvent) => handleStart(e.touches[0].clientX, e.touches[0].clientY),
                 onTouchMove: (e: React.TouchEvent) => handleMove(e.touches[0].clientX, e.touches[0].clientY),
                 onTouchEnd: handleEnd,
+                onTouchCancel: handleEnd,
                 onMouseDown: (e: React.MouseEvent) => handleStart(e.clientX, e.clientY),
                 onMouseMove: (e: React.MouseEvent) => { if (isDragging) handleMove(e.clientX, e.clientY); },
                 onMouseUp: handleEnd,
@@ -170,16 +168,23 @@ export default function MobileProjectDeck({ projects, getStars }: Props) {
 
       {/* Dot indicators */}
       <div className="flex justify-center items-center gap-1.5 mt-5">
-        {projects.map((_, i) => (
+        {projects.map((project, i) => (
           <button
-            key={i}
+            key={project.id}
+            type="button"
+            aria-label={`View project ${i + 1}: ${project.title}`}
+            aria-current={i === currentIndex ? 'true' : undefined}
             onClick={() => { setCurrentIndex(i); setOffset(0); setExitDir(null); }}
-            className={`h-1.5 rounded-full transition-all duration-300 ${
-              i === currentIndex
-                ? 'bg-[#1a2332] dark:bg-white/80 w-5'
-                : 'bg-[#c0c8d4] dark:bg-white/15 w-1.5'
-            }`}
-          />
+            className="py-2 px-0.5 flex items-center"
+          >
+            <span
+              className={`block h-1.5 rounded-full transition-all duration-300 ${
+                i === currentIndex
+                  ? 'bg-[#1a2332] dark:bg-white/80 w-5'
+                  : 'bg-[#c0c8d4] dark:bg-white/15 w-1.5'
+              }`}
+            />
+          </button>
         ))}
       </div>
 
@@ -204,28 +209,34 @@ function CardContent({
   counter: string;
   showCounter: boolean;
 }) {
-  const videoSources = project.imageType === 'video'
-    ? { webm: null, mp4: project.image }
-    : project.imageType === 'gif' ? getVideoSources(project.image) : null;
+  const videoMedia = getVideoMedia(project.image, project.imageType);
   const venues = project.points.filter(p => !p.startsWith('TL;DR'));
   const tldr = project.points.find(p => p.startsWith('TL;DR'))?.replace('TL;DR: ', '');
 
+  const videoFitClass =
+    project.videoFit === 'cover' || project.imageType === 'gif'
+      ? 'object-cover'
+      : 'object-contain bg-black';
+
   return (
-    <div className="h-full bg-[#fbf9f4]/80 dark:bg-white/[0.06] backdrop-blur-md rounded-3xl shadow-[0_8px_40px_rgba(70,55,40,0.12),0_2px_8px_rgba(70,55,40,0.06)] dark:shadow-[0_8px_40px_rgba(0,0,0,0.3)] overflow-hidden flex flex-col border border-white/60 dark:border-white/[0.08]" style={{ borderTopColor: 'rgba(255,255,255,0.8)', borderLeftColor: 'rgba(255,255,255,0.7)' }}>
+    <div className="h-full bg-[#fbf9f4]/80 dark:bg-white/[0.06] backdrop-blur-md rounded-3xl shadow-[0_8px_40px_rgba(70,55,40,0.12),0_2px_8px_rgba(70,55,40,0.06)] dark:shadow-[0_8px_40px_rgba(0,0,0,0.3)] overflow-hidden flex flex-col border border-white/60 border-t-white/80 border-l-white/70 dark:border-white/[0.08]">
       {/* Video / Media */}
       <div className="relative flex-shrink-0" style={{ height: '38%' }}>
-        {showVideo && videoSources ? (
-          <video
-            autoPlay
-            loop
-            muted
-            playsInline
-            preload="metadata"
-            className={`w-full h-full ${project.imageType === 'video' ? 'object-contain bg-black' : 'object-cover'}`}
-          >
-            {videoSources.webm && <source src={videoSources.webm} type="video/webm" />}
-            <source src={videoSources.mp4} type="video/mp4" />
-          </video>
+        {showVideo && videoMedia ? (
+          <LazyVideo
+            mp4={videoMedia.mp4}
+            poster={videoMedia.poster}
+            className={`w-full h-full ${videoFitClass}`}
+          />
+        ) : videoMedia ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={videoMedia.poster}
+            alt={project.title}
+            loading="lazy"
+            decoding="async"
+            className={`w-full h-full ${videoFitClass}`}
+          />
         ) : (
           <div className="w-full h-full bg-gradient-to-br from-gray-100 to-gray-200 dark:from-[#1a1a1a] dark:to-[#222]" />
         )}
@@ -287,6 +298,7 @@ function CardContent({
         {/* Action row */}
         <div className="flex items-center gap-2 flex-wrap pt-3 mt-auto border-t border-[#1a2332]/[0.06] dark:border-white/[0.06]">
           {project.arxiv && <ActionPill href={project.arxiv} label="arXiv" />}
+          {project.pdf && <ActionPill href={project.pdf} label="PDF" />}
           {project.website && <ActionPill href={project.website} label="Website" />}
           {project.code && (
             <ActionPill

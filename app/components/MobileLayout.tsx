@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import ProfileCard from './ProfileCard';
 import Timeline from './Timeline';
 import NewsCard from './NewsCard';
@@ -9,15 +10,9 @@ import MobileProjectDeck from './MobileProjectDeck';
 import { projects } from '../data/projects';
 import { experiences, educations, services } from '../data/background';
 import { newsItems } from '../data/news';
-import starsData from '../data/stars.json';
+import { getStars } from '../../lib/media';
 
 type MobileTab = 'projects' | 'about' | 'background';
-
-function getStars(codeUrl?: string): number | undefined {
-  if (!codeUrl || !codeUrl.includes('github.com')) return undefined;
-  const repoPath = codeUrl.split('github.com/')[1]?.replace(/\/$/, '');
-  return repoPath ? (starsData as Record<string, number>)[repoPath] : undefined;
-}
 
 export default function MobileLayout() {
   const [activeTab, setActiveTab] = useState<MobileTab>('projects');
@@ -34,7 +29,7 @@ export default function MobileLayout() {
         <div className="flex justify-between items-center h-14 px-5">
           <span className="text-base font-semibold text-[#1a2332] dark:text-white/90 tracking-tight">Wenli Xiao</span>
           <div className="flex items-center gap-3">
-            <a href="/blog" className="text-xs font-medium text-[#6b7a8d] dark:text-white/40 hover:text-[#1a2332] dark:hover:text-white/80 transition-colors">Blog</a>
+            <Link href="/blog" className="text-xs font-medium text-[#6b7a8d] dark:text-white/40 hover:text-[#1a2332] dark:hover:text-white/80 transition-colors">Blog</Link>
             <ThemeToggle />
           </div>
         </div>
